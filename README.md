@@ -43,3 +43,6 @@
 
 - **USDT (TRC-20):** `TMaGhV9tati7yGYJETphfkq56U36rp9i9i`
 
+## Теги
+
+`ios` `ios27` `iphone` `iphone12` `apple` `a14` `a14-bionic` `arm64e` `jailbreak` `semijailbreak` `tweak` `tweaks` `springboard` `cydia` `sileo` `procursus` `terminus` `trollstore` `amstike` `rootless`
