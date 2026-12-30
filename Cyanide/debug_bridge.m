@@ -297,7 +297,7 @@ static void db_handle(int fd, char *line)
         free(b.buf);
         close(fd);
         atomic_fetch_sub(&g_clients, 1);
-        return NULL;
+        return;
     } else {
         db_line(&b, "ERR unknown command (PING INFO STATE LOG READ WRITE QUIT)");
     }
