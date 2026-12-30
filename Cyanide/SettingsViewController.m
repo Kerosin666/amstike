@@ -50,6 +50,7 @@
 #import "tweaks/snowboardlite.h"
 #import "tweaks/passcode_theme.h"
 #import "utils/file_access.h"
+#import "debug_bridge.h"
 #import "utils/battery_log.h"
 #import "tweaks/livewp.h"
 #import "tweaks/gravitylite.h"
@@ -459,6 +460,7 @@ NSString * const kSettingsRemoteSettleMode  = @"RemoteSettleMode";
 NSString * const kSettingsAutoRunKexploit    = @"AutoRunKexploit";
 NSString * const kSettingsRunPatchSandboxExt = @"RunPatchSandboxExt";
 NSString * const kSettingsKeepAlive          = @"KeepAlive";
+NSString * const kSettingsDebugBridgeEnabled = @"DebugBridgeEnabled";
 
 NSString * const kSettingsSBCEnabled    = @"SBCEnabled";
 NSString * const kSettingsSBCDockIcons  = @"SBCDockIcons";
@@ -10089,7 +10091,7 @@ void settings_register_defaults(void)
         kSettingsRemoteSettleMode:   @2,
         kSettingsRunPatchSandboxExt: @NO,
         kSettingsKeepAlive:          @YES,
-        @"DebugBridgeEnabled":        @NO,
+        kSettingsDebugBridgeEnabled:  @NO,
         @"DebugBridgePort":           @2323,
         @"DebugBridgePassword":       @"amstike",
 
@@ -16414,6 +16416,8 @@ static NSUInteger settings_tab_index_for_title(UITabBarController *tab, NSString
            @"subtitle": @"With saved kernel access, activating or deactivating a tweak in the Installer applies just that tweak at once instead of adding it to the queue. Without kernel access, and for OTA, Hide Home Bar and repo tweaks, the queue works as before." },
         @{ @"key": kSettingsKeepAlive,          @"title": @"Keep app alive in background",
            @"subtitle": @"Required for app-driven live tweaks to persist while minimized, including StatBar receiving fresh live data." },
+        @{ @"key": kSettingsDebugBridgeEnabled, @"title": @"LAN debug bridge (port 2323)",
+           @"subtitle": @"Starts a small line-oriented TCP server on port 2323 (password \"amstike\") for diagnostics: PING, INFO, STATE, LOG, READ/WRITE kernel memory through Terminus. Off by default." },
     ];
     // A18/M4-only options (exploit path, interleave, shaping, bounded) are
     // meaningless on other hardware -- pe_v1 standard geometry always runs there.
@@ -17296,6 +17300,7 @@ static const NSInteger kPasscodePreviewRow = 1;
         case SectionAutomationBanners: return self.automationBannersRows;
         case SectionCallRecordingSound: return self.callRecordingSoundRows;
         case SectionHideHomeBar: return self.hideHomeBarRows;
+        case SectionDebug: return [self launchRows];
         case SectionSwitcherAutoClose: return self.switcherAutoCloseRows;
         case SectionLiveWP: return self.liveWPRows;
         case SectionQuickLoader: return self.quickLoaderRows;
@@ -17341,6 +17346,7 @@ static const NSInteger kPasscodePreviewRow = 1;
         @{ @"title": @"Watch Pairing",     @"icon": @"applewatch.radiowaves.left.and.right", @"color": [UIColor systemPurpleColor], @"section": @(SectionNanoRegistry) },
         @{ @"title": @"Call Recording Sound", @"icon": @"speaker.slash.fill",               @"color": [UIColor systemRedColor],    @"section": @(SectionCallRecordingSound) },
         @{ @"title": @"Hide Home Bar",      @"icon": @"line.3.horizontal",                   @"color": [UIColor systemGrayColor],   @"section": @(SectionHideHomeBar) },
+        @{ @"title": @"Debug Bridge",      @"icon": @"network.badge.shield.half.filled",      @"color": [UIColor systemGrayColor],   @"section": @(SectionDebug) },
     ];
 }
 
@@ -21069,6 +21075,12 @@ void cyanide_present_contact(UIViewController *host)
     settings_note_package_configuration_changed(key);
     if ([key isEqualToString:kSettingsKeepAlive]) {
         ds_keepalive_apply_enabled(sender.isOn);
+        return;
+    }
+    if ([key isEqualToString:kSettingsDebugBridgeEnabled]) {
+        if (sender.isOn) debug_bridge_start(2323, @"amstike");
+        else debug_bridge_stop();
+        printf("[BRIDGE] %s\n", debug_bridge_status().UTF8String);
         return;
     }
     if ([key isEqualToString:kRepoSourcesEnabledKey]) {

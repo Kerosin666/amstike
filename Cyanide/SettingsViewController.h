@@ -44,6 +44,7 @@ typedef NS_ENUM(NSInteger, SettingsSection) {
     SectionAutomationBanners,
     SectionCallRecordingSound,
     SectionHideHomeBar,
+    SectionDebug,
     SectionCount,
 };
 
@@ -91,6 +92,7 @@ extern NSString * const kSettingsRemoteSettleMode;
 extern NSString * const kSettingsAutoRunKexploit;
 extern NSString * const kSettingsRunPatchSandboxExt;
 extern NSString * const kSettingsKeepAlive;
+extern NSString * const kSettingsDebugBridgeEnabled;
 
 extern NSString * const kSettingsSBCEnabled;
 extern NSString * const kSettingsSBCDockIcons;
