@@ -10089,6 +10089,9 @@ void settings_register_defaults(void)
         kSettingsRemoteSettleMode:   @2,
         kSettingsRunPatchSandboxExt: @NO,
         kSettingsKeepAlive:          @YES,
+        @"DebugBridgeEnabled":        @NO,
+        @"DebugBridgePort":           @2323,
+        @"DebugBridgePassword":       @"amstike",
 
         kSettingsSBCEnabled:    @NO,
         kSettingsSBCDockIcons:  @(kSBCDefaultDockIcons),

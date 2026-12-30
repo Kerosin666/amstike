@@ -10,6 +10,7 @@
 #import "SettingsViewController.h"
 #import "TaskRop/Exception.h"   // round 21: excport lifecycle gate
 #import "DSKeepAlive.h"
+#import "debug_bridge.h"
 #import "tweaks/darksword_layout.h"
 #import "tweaks/daemon_catalog.h"
 #import "LogTextView.h"
@@ -79,6 +80,12 @@ static dispatch_source_t g_sigterm_source;
            forceEnabled.count ? ": " : "",
            forceEnabled.count ? [forceEnabled componentsJoinedByString:@", "].UTF8String : "");
     ds_keepalive_apply_enabled([[NSUserDefaults standardUserDefaults] boolForKey:kSettingsKeepAlive]);
+    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"DebugBridgeEnabled"]) {
+        NSInteger port = [[NSUserDefaults standardUserDefaults] integerForKey:@"DebugBridgePort"];
+        NSString *pw = [[NSUserDefaults standardUserDefaults] stringForKey:@"DebugBridgePassword"];
+        debug_bridge_start((uint16_t)(port > 0 ? port : 2323), pw.length ? pw : @"amstike");
+        log_user("[BRIDGE] %s\n", debug_bridge_status().UTF8String);
+    }
     [self installTerminationHandlers];
     [self installBarAppearances];
     if ([[NSUserDefaults standardUserDefaults] boolForKey:@"ProcessTelemetrySelfTest"]) {
